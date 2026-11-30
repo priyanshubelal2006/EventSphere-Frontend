@@ -15,6 +15,8 @@ export function useEventFilters() {
             city: searchParams.get("city") || "All",
             sort: searchParams.get("sort") || "startDate",
             order: searchParams.get("order") || "asc",
+            startDate: searchParams.get("startDate") || null,
+            endDate: searchParams.get("endDate") || null,
         };
     }, [searchParams]);
 
@@ -43,11 +45,15 @@ export function useEventFilters() {
             filters.isPaid !== "" ||
             filters.order !== "asc" ||
             filters.sort !== "startDate" ||
-            filters.format
+            filters.format ||
+            filters.startDate ||
+            filters.endDate
     }, [filters]);
+
     function resetFilters() {
         setSearchParams(new URLSearchParams());
     }
+
     return {
         apiQueryString,
         updateParams,
