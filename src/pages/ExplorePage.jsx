@@ -3,6 +3,7 @@ import EventCard from "@/components/events/EventCard";
 import { EventFilterBar } from "@/components/events/EventFilterBar";
 import { useEventFilters } from "@/hooks/useEventFilters";
 import api from "@/lib/axios";
+import { Calendar, MapPin, Search, Tag, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useInView } from "react-intersection-observer";
 export default function ExplorePage() {
@@ -16,7 +17,7 @@ export default function ExplorePage() {
   });
 
   const activeRequestId = useRef(0);
-  const { filters, apiQueryString } = useEventFilters();
+  const { filters, apiQueryString, updateParams } = useEventFilters();
 
   async function fetchEvents(page = 1, append = false) {
     const thisRequestId = ++activeRequestId.current;
@@ -26,8 +27,9 @@ export default function ExplorePage() {
       setIsLoadingMore(true);
     }
 
-    
-    let str = [`${apiQueryString()}`,`page=${page}`].filter(Boolean).join("&");
+    // let str = `${apiQueryString()}&page=${page}`;
+
+    let str = [`${apiQueryString()}`, `page=${page}`].filter(Boolean).join("&");
 
     try {
       const { data: events, pagination } = await api.get(`/api/events?${str}`);
@@ -43,7 +45,7 @@ export default function ExplorePage() {
       }
 
       setPagination(pagination);
-    } catch (error) { }
+    } catch (error) {}
 
     setIsLoading(false);
     setIsLoadingMore(false);
@@ -68,7 +70,7 @@ export default function ExplorePage() {
   }, [inView]);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 pb-20">
+    <div className="px-4 py-8 pb-20 mx-auto space-y-8 max-w-7xl sm:px-6 lg:px-8">
       {/* Header */}
       <div className="space-y-2">
         <h1 className="text-3xl sm:text-4xl font-extrabold text-[#111] tracking-tight">
@@ -85,55 +87,99 @@ export default function ExplorePage() {
 
       {/* Results Header with Active Filter Tags */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-stone-500 pt-2 border-b border-[#EBE8DF] pb-3">
-        <div className="flex items-center gap-2 flex-wrap">
-          <span>
-            Showing <strong className="text-stone-800">{events.length}</strong>{" "}
-            events of {pagination.total}
-          </span>
+        <div className="flex flex-wrap items-center gap-2">
+          {events.length ? (
+            <span>
+              Showing{" "}
+              <strong className="text-stone-800">{events.length}</strong> events
+              of {pagination.total}
+            </span>
+          ) : (
+            <span>
+              Showing{" "}
+              <strong className="text-stone-800">{events.length}</strong> events
+            </span>
+          )}
 
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-orange-50 text-[#C2410C] border border-orange-200">
-            <span>📍</span>
-            <span>City: Bengaluru</span>
-            <button
-              type="button"
-              className="hover:text-rose-700 ml-0.5 cursor-pointer"
-              aria-label="Remove city filter"
-            >
-              ✕
-            </button>
-          </span>
+          {filters.city !== "All" && (
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-orange-50 text-[#C2410C] border border-orange-200">
+              <MapPin className="w-3.5 h-3.5" />
+              <span>City: {filters.city}</span>
+              <X
+                onClick={(e) => {
+                  e.stopPropagation();
+                  updateParams({ city: "" });
+                }}
+                className="hover:text-rose-700 ml-0.5 cursor-pointer w-3.5 h-3.5"
+              />
+            </span>
+          )}
 
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-stone-100 text-stone-800 border border-stone-200">
-            <span className="text-[#E65100]">🏷️</span>
-            <span>Category: Technology & AI</span>
-            <button
-              type="button"
-              className="hover:text-rose-700 ml-0.5 cursor-pointer"
-              aria-label="Remove category filter"
-            >
-              ✕
-            </button>
-          </span>
+          {filters.category && (
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-stone-100 text-stone-800 border border-stone-200">
+              <Tag className="w-3.5 h-3.5 text-[#E65100]" />
+              <span>Category: {filters.category}</span>
+              <X
+                onClick={(e) => {
+                  e.stopPropagation();
+                  updateParams({ category: "" });
+                }}
+                className="hover:text-rose-700 ml-0.5 cursor-pointer w-3.5 h-3.5"
+              />
+            </span>
+          )}
+
+          {filters.startDate && (
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-orange-50 text-[#C2410C] border border-orange-200">
+              <Calendar className="w-3.5 h-3.5 text-[#E65100]" />
+              <span>
+                Dates: {filters.startDate} 
+                {filters.startDate !== filters.endDate ? ` to ${filters.endDate}` : ""}
+              </span>
+              <X
+                onClick={(e) => {
+                  e.stopPropagation();
+                  updateParams({ startDate: "" , endDate: "" });
+                }}
+                className="hover:text-rose-700 ml-0.5 cursor-pointer w-3.5 h-3.5"
+              />
+            </span>
+          )}
         </div>
       </div>
 
       {/* Events Grid */}
       <div className="space-y-10">
         {isLoading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {[...Array(8)].map((_, i) => (
               <Skeleton key={i} />
             ))}
           </div>
+        ) : events.length === 0 ? (
+          <div className="bg-white rounded-3xl border border-[#EBE8DF] p-12 text-center max-w-lg mx-auto space-y-4 shadow-subtle">
+            <div className="flex items-center justify-center mx-auto w-14 h-14 bg-stone-100 rounded-2xl text-stone-400">
+              <Search className="w-6 h-6" />
+            </div>
+            <div className="space-y-1">
+              <h3 className="text-base font-bold text-stone-900">
+                No events matched your criteria
+              </h3>
+              <p className="text-xs text-stone-500">
+                Try adjusting your search terms, changing the city filter, or
+                broadening the date range.
+              </p>
+            </div>
+          </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {events.map((e) => (
               <EventCard key={e.id || e._id} event={e} />
             ))}
           </div>
         )}
 
-        <div ref={observerRef} className="py-6 flex justify-center ">
+        <div ref={observerRef} className="flex justify-center py-6 ">
           {pagination.hasMore && (
             <div className="flex items-center gap-2 text-xs text-stone-500">
               <span className="w-4 h-4 border-2 border-[#E65100] border-t-transparent rounded-full animate-spin" />

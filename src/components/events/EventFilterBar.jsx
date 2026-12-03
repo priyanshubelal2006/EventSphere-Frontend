@@ -53,12 +53,17 @@ export const EventFilterBar = memo(() => {
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
   const [calendarTab, setCalendarTab] = useState("dates");
   const [range, setRange] = useState({
-    from: filters.startDate ? parseISO(filters.startDate) : undefined,
-    to: filters.endDate ? parseISO(filters.endDate) : undefined,
+    from: filters.startDate ? parseISO(filters.startDate) : null,
+    to: filters.endDate ? parseISO(filters.endDate) : null,
   });
   const [isMobile, setIsMobile] = useState(false);
   const datePickerRef = useRef(null);
-
+  
+  useEffect(() => setRange({
+    from: filters.startDate ? parseISO(filters.startDate) : null,
+    to: filters.endDate ? parseISO(filters.endDate) : null,
+  }), [filters.startDate, filters.endDate])
+  
   useEffect(() => {
     if (filters.search !== searchVal && filters.search === "") {
       setSearchVal("");
@@ -270,7 +275,7 @@ export const EventFilterBar = memo(() => {
 
         {/* City Filter */}
         <div className="relative min-w-37.5">
-          <MapPin className="text-stone-400 absolute w-4 h-4 left-3 top-1/2 -translate-y-1/2 pointer-events-none text-xs" />
+          <MapPin className="absolute w-4 h-4 text-xs -translate-y-1/2 pointer-events-none text-stone-400 left-3 top-1/2" />
           <select
             value={filters.city}
             name="city"
@@ -287,7 +292,7 @@ export const EventFilterBar = memo(() => {
               <option value={filters.city}>{filters.city}</option>
             )}
           </select>
-          <ChevronDown className="text-stone-400 w-4 h-4 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-xs" />
+          <ChevronDown className="absolute w-4 h-4 text-xs -translate-y-1/2 pointer-events-none text-stone-400 right-3 top-1/2" />
         </div>
 
         {/* Date Filter */}
@@ -296,19 +301,19 @@ export const EventFilterBar = memo(() => {
             type="button"
             onClick={() => setIsDatePickerOpen((prev) => !prev)}
             className={`w-full sm:w-auto flex items-center justify-between sm:justify-start gap-2 px-3.5 py-2 text-xs font-medium rounded-xl border transition-all cursor-pointer select-none ${range?.from
-                ? "bg-orange-50 border-orange-200 text-[#C2410C]"
-                : "bg-[#FAF9F5] border-[#DDD9CE] text-stone-700 hover:bg-stone-100"
+              ? "bg-orange-50 border-orange-200 text-[#C2410C]"
+              : "bg-[#FAF9F5] border-[#DDD9CE] text-stone-700 hover:bg-stone-100"
               }`}
           >
-            <Calendar className=" w-4 h-4 absolute  left-3 top-1/2 -translate-y-1/2 pointer-events-none text-xs" />
+            <Calendar className="absolute w-4 h-4 text-xs -translate-y-1/2 pointer-events-none left-3 top-1/2" />
             <span className="w-full pl-8 pr-7">{dateLabel()}</span>
             {range.from ? (
               <X
-                className=" hover:text-rose-600 w-4 h-4 absolute z-100 right-3 top-1/2 -translate-y-1/2  text-xs"
+                className="absolute w-4 h-4 text-xs -translate-y-1/2 hover:text-rose-600 z-100 right-3 top-1/2"
                 onClick={clearDate}
               />
             ) : (
-              <ChevronDown className=" w-4 h-4 z-100 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-xs" />
+              <ChevronDown className="absolute w-4 h-4 text-xs -translate-y-1/2 pointer-events-none z-100 right-3 top-1/2" />
             )}
           </button>
 
@@ -321,8 +326,8 @@ export const EventFilterBar = memo(() => {
                     type="button"
                     onClick={() => setCalendarTab("dates")}
                     className={`px-5 sm:px-7 py-1.5 sm:py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${calendarTab === "dates"
-                        ? "bg-white text-stone-900 shadow-sm"
-                        : "text-stone-600 hover:text-stone-900"
+                      ? "bg-white text-stone-900 shadow-sm"
+                      : "text-stone-600 hover:text-stone-900"
                       }`}
                   >
                     Dates
@@ -331,8 +336,8 @@ export const EventFilterBar = memo(() => {
                     type="button"
                     onClick={() => setCalendarTab("flexible")}
                     className={`px-5 sm:px-7 py-1.5 sm:py-2 rounded-full text-xs font-bold transition-all cursor-pointer ${calendarTab === "flexible"
-                        ? "bg-white text-stone-900 shadow-sm"
-                        : "text-stone-600 hover:text-stone-900"
+                      ? "bg-white text-stone-900 shadow-sm"
+                      : "text-stone-600 hover:text-stone-900"
                       }`}
                   >
                     Flexible
@@ -343,7 +348,7 @@ export const EventFilterBar = memo(() => {
               {calendarTab === "dates" ? (
                 <>
                   {/* Dual-Month Airbnb-style DayPicker */}
-                  <div className="flex justify-center overflow-x-auto py-1">
+                  <div className="flex justify-center py-1 overflow-x-auto">
                     <DayPicker
                       mode="range"
                       pagedNavigation
@@ -362,16 +367,16 @@ export const EventFilterBar = memo(() => {
                 </>
               ) : (
                 /* Flexible Preset Selector Tab */
-                <div className="py-6 px-3 space-y-4 max-w-lg mx-auto">
+                <div className="max-w-lg px-3 py-6 mx-auto space-y-4">
                   <div className="text-center">
                     <h4 className="text-sm font-bold text-stone-900">
                       When do you want to explore?
                     </h4>
-                    <p className="text-xs text-stone-500 mt-1">
+                    <p className="mt-1 text-xs text-stone-500">
                       Pick a quick timeframe for upcoming gatherings
                     </p>
                   </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2">
+                  <div className="grid grid-cols-2 gap-3 pt-2 sm:grid-cols-3">
                     {[
                       { id: "today", label: "Today", desc: "Happening today" },
                       {
@@ -415,7 +420,7 @@ export const EventFilterBar = memo(() => {
 
               {/* Popover Footer */}
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pt-3 sm:pt-4 mt-3 border-t border-[#F2EFE8]">
-                <div className="text-xs text-stone-600 font-medium">
+                <div className="text-xs font-medium text-stone-600">
                   {!range.from
                     ? "1. Click on a start date"
                     : new Date(range?.from).getTime() ===
@@ -423,12 +428,12 @@ export const EventFilterBar = memo(() => {
                       ? `Selected: ${format(range.from, "MMM dd, yyyy")}`
                       : `${format(range.from, "MMM dd")} - ${format(range.to, "MMM dd, yyyy")}`}
                 </div>
-                <div className="flex items-center justify-between sm:justify-end w-full sm:w-auto gap-3">
+                <div className="flex items-center justify-between w-full gap-3 sm:justify-end sm:w-auto">
                   {range.from && (
                     <button
                       onClick={clearDate}
                       type="button"
-                      className="text-xs text-stone-600 hover:text-stone-900 font-semibold cursor-pointer underline underline-offset-4"
+                      className="text-xs font-semibold underline cursor-pointer text-stone-600 hover:text-stone-900 underline-offset-4"
                     >
                       Clear dates
                     </button>
@@ -461,7 +466,7 @@ export const EventFilterBar = memo(() => {
             <option value="title_asc">Title: A – Z</option>
             <option value="title_desc">Title: Z – A</option>
           </select>
-          <ChevronDown className="text-stone-400 w-4 h-4 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-xs" />
+          <ChevronDown className="absolute w-4 h-4 text-xs -translate-y-1/2 pointer-events-none text-stone-400 right-3 top-1/2" />
         </div>
 
         {/* Reset Filters CTA */}
@@ -484,22 +489,22 @@ export const EventFilterBar = memo(() => {
       </div>
 
       {/* Categories horizontal pill bar */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
+      <div className="flex items-center gap-2 pb-2 overflow-x-auto scrollbar-none">
         {/* All Disciplines Pill */}
         <button
           type="button"
           onClick={() => updateParams({ category: "" })}
           className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer flex items-center gap-1.5 ${activeCategory === ""
-              ? "bg-stone-800 text-white border-stone-800"
-              : "bg-white border-[#DDD9CE] text-stone-600 hover:bg-stone-50"
+            ? "bg-stone-800 text-white border-stone-800"
+            : "bg-white border-[#DDD9CE] text-stone-600 hover:bg-stone-50"
             }`}
         >
           <span>All Category</span>
           {!isCategoriesLoading && (
             <span
               className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-stone-100 text-stone-500 ${activeCategory === ""
-                  ? "bg-white/20 text-white"
-                  : "bg-stone-100 text-stone-600"
+                ? "bg-white/20 text-white"
+                : "bg-stone-100 text-stone-600"
                 }`}
             >
               {totalCategoryEvent}
@@ -511,7 +516,7 @@ export const EventFilterBar = memo(() => {
           ? [...Array(5)].map((_, i) => (
             <div
               key={i}
-              className="h-8 w-24 rounded-full bg-stone-200 animate-pulse shrink-0"
+              className="w-24 h-8 rounded-full bg-stone-200 animate-pulse shrink-0"
             />
           ))
           : categories.map((cat) => (
@@ -520,15 +525,15 @@ export const EventFilterBar = memo(() => {
               type="button"
               onClick={() => updateParams({ category: cat.name })}
               className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all duration-150 cursor-pointer flex items-center gap-1.5 ${activeCategory === cat.name
-                  ? "bg-stone-800 text-white border-stone-800"
-                  : "bg-white border-[#DDD9CE] text-stone-600 hover:bg-stone-50"
+                ? "bg-stone-800 text-white border-stone-800"
+                : "bg-white border-[#DDD9CE] text-stone-600 hover:bg-stone-50"
                 }`}
             >
               <span>{cat.name}</span>
               <span
                 className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-stone-100 text-stone-500 ${activeCategory === cat.name
-                    ? "bg-white/20 text-white"
-                    : "bg-stone-100 text-stone-600"
+                  ? "bg-white/20 text-white"
+                  : "bg-stone-100 text-stone-600"
                   }`}
               >
                 {cat.eventCount || 0}
@@ -538,8 +543,8 @@ export const EventFilterBar = memo(() => {
       </div>
 
       {/* Format & Pricing Pills */}
-      <div className="flex items-center justify-between text-xs text-stone-500 flex-wrap gap-2 pt-1">
-        <div className="flex items-center gap-2 flex-wrap">
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-stone-500">
+        <div className="flex flex-wrap items-center gap-2">
           <span className="font-semibold text-stone-700">Format:</span>
           {["", "in-person", "online", "hybrid"].map((f, i) => (
             <button
@@ -547,8 +552,8 @@ export const EventFilterBar = memo(() => {
               type="button"
               onClick={() => handleFormatChange(f)}
               className={`px-2.5 py-1 rounded-lg border text-xs font-medium capitalize transition-all cursor-pointer ${activeFormat === f
-                  ? "bg-stone-800 text-white border-stone-800"
-                  : "bg-white border-[#DDD9CE] text-stone-600 hover:bg-stone-50"
+                ? "bg-stone-800 text-white border-stone-800"
+                : "bg-white border-[#DDD9CE] text-stone-600 hover:bg-stone-50"
                 }`}
             >
               {f !== "" ? f : "All Formats"}
@@ -562,8 +567,8 @@ export const EventFilterBar = memo(() => {
             type="button"
             onClick={() => handleIsPaid("")}
             className={`px-2.5 py-1 rounded-lg border text-xs font-medium transition-all cursor-pointer ${filters.isPaid === "" || null
-                ? "bg-stone-800 text-white border-stone-800"
-                : "bg-white border-[#DDD9CE] text-stone-600"
+              ? "bg-stone-800 text-white border-stone-800"
+              : "bg-white border-[#DDD9CE] text-stone-600"
               }`}
           >
             All
@@ -572,8 +577,8 @@ export const EventFilterBar = memo(() => {
             onClick={() => handleIsPaid(false)} // isPaid = false
             type="button"
             className={`px-2.5 py-1 rounded-lg border text-xs font-medium transition-all cursor-pointer ${filters.isPaid === false
-                ? "bg-emerald-700 text-white border-emerald-700"
-                : "bg-white border-[#DDD9CE] text-stone-600 hover:bg-stone-50"
+              ? "bg-emerald-700 text-white border-emerald-700"
+              : "bg-white border-[#DDD9CE] text-stone-600 hover:bg-stone-50"
               }`}
           >
             Free
@@ -582,8 +587,8 @@ export const EventFilterBar = memo(() => {
             onClick={() => handleIsPaid(true)} // isPaid = true
             type="button"
             className={`px-2.5 py-1 rounded-lg border text-xs font-medium transition-all cursor-pointer ${filters.isPaid === true
-                ? "bg-stone-800 text-white border-stone-800"
-                : "bg-white border-[#DDD9CE] text-stone-600 hover:bg-stone-50"
+              ? "bg-stone-800 text-white border-stone-800"
+              : "bg-white border-[#DDD9CE] text-stone-600 hover:bg-stone-50"
               }`}
           >
             Paid
