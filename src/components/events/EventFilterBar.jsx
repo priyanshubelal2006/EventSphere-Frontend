@@ -58,16 +58,16 @@ export const EventFilterBar = memo(() => {
   });
   const [isMobile, setIsMobile] = useState(false);
   const datePickerRef = useRef(null);
-  
+
   useEffect(() => setRange({
     from: filters.startDate ? parseISO(filters.startDate) : null,
     to: filters.endDate ? parseISO(filters.endDate) : null,
   }), [filters.startDate, filters.endDate])
-  
+
   useEffect(() => {
-    if (filters.search !== searchVal && filters.search === "") {
-      setSearchVal("");
-    }
+
+    setSearchVal(filters.search);
+
   }, [filters.search]);
 
   const isDebouncing = searchVal.trim() !== filters.search.trim();

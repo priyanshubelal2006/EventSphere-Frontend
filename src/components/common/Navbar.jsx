@@ -9,20 +9,25 @@ import {
   User,
   X,
 } from "lucide-react";
-import { Link } from "react-router";
+import { Link, useAsyncError, useNavigate } from "react-router";
 import { Button } from "../ui/button";
 import { useState } from "react";
 import { useSelector } from "react-redux";
 
 function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const favorites = useSelector((state) => state.favorites.items)
-  
+  const favorites = useSelector((state) => state.favorites.items);
+  const [searchQuery, setSearchQuery] = useState("");
+  const navigate = useNavigate()
+
+  function handleFormSubmit(e) {
+    e.preventDefault();
+    navigate(`/explore?search=${encodeURIComponent(searchQuery)}`);
+    setSearchQuery("")
+  }
+
   return (
     <div className="sticky top-0 z-40 w-full bg-[#FAF9F5]/90 backdrop-blur-md border-b border-[#EBE8DF]">
-
-      {/*-------------------      Medum and Large Screen    ---------------------------*/}
-
       <div className="flex items-center justify-between px-4 mx-auto max-w-7xl sm:px-6 lg:px-8 h-18">
         <div className="flex gap-4">
           <Link to="/" className="flex items-center gap-2.5 group">
@@ -38,8 +43,6 @@ function Navbar() {
               </span>
             </div>
           </Link>
-
-          {/*----------- Route Links ------------*/}
 
           <div className="items-center hidden gap-1 md:flex">
             <Link
@@ -64,12 +67,11 @@ function Navbar() {
             >
               <Bookmark className="w-4 h-4" />
               <span>Saved</span>
-              {
-                favorites.length > 0 &&
-                <span className="w-5 h-5 rounded-full bg-orange-100 text-[#E65100] text-[11px] font-bold flex items-center justify-center">{favorites.length}
+              {favorites.length > 0 && (
+                <span className="w-5 h-5 rounded-full bg-orange-100 text-[#E65100] text-[11px] font-bold flex items-center justify-center">
+                  {favorites.length}
                 </span>
-              }
-
+              )}
             </Link>
 
             <Link
@@ -82,21 +84,29 @@ function Navbar() {
           </div>
         </div>
 
-        {/*------------------------ Searchbar form -----------------------*/}
-
         <div className="relative items-center flex-1 hidden max-w-sm gap-3 mx-6 lg:flex">
-          <form action="" className="relative w-full">
+          <form action="" className="relative w-full" onSubmit={handleFormSubmit}>
             <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search categories, events, venues..."
               className="w-full pl-9 pr-8 py-2 text-xs rounded-xl bg-white border border-[#DDD9CE] focus:border-[#E65100] focus:ring-2 focus:ring-[#E65100]/20 text-[#222] placeholder-stone-400 outline-none transition-all shadow-xs"
             />
+
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                aria-label="Clear search"
+                className="text-stone-400 absolute right-1 top-1.5 hover:text-stone-700 transition-colors p-0.5 rounded cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
           </form>
         </div>
-
-
-        {/*-------------------- HostEvent ------------------------*/}
 
         <div className="items-center hidden gap-3 md:flex">
           <Button
@@ -118,9 +128,6 @@ function Navbar() {
           </div>
         </div>
 
-        {/*---------------------------- Mobile Menu Resopnsiveness -------------------------------*/}
-
-
         <div className="flex items-center gap-2 md:hidden">
           <Link to="/explore">
             <button className="p-2 rounded-xl text-stone-700 hover:bg-black/5">
@@ -139,8 +146,6 @@ function Navbar() {
           </button>
         </div>
       </div>
-
-      {/*---------------------------- Mobile Menu Resopnsiveness Links -------------------------------*/}
 
       {isMobileMenuOpen && (
         <div className="md:hidden border-t border-[#EBE8DF] bg-[#FAF9F5] px-4 pt-3 pb-6 space-y-4">
@@ -205,7 +210,6 @@ function Navbar() {
           </div>
         </div>
       )}
-
     </div>
   );
 }

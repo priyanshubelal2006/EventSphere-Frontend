@@ -8,6 +8,7 @@ import EventDetailsPage from "./pages/EventDetailsPage"
 import { Toaster } from "sonner"
 import FavoritesPage from "./pages/FavouritePage"
 import ExplorePage from "./pages/ExplorePage"
+import ProfilePage from "./pages/ProfilePage"
 
 
 function ScrollToTop() {
@@ -29,7 +30,8 @@ function App() {
           <Route path="/" element={<Home />}></Route>
           <Route path="/events/:slug" element={<EventDetailsPage />}></Route>
           <Route path="/favorites" element={<FavoritesPage />}></Route>
-          <Route path="/explore" element={<ExplorePage/>}></Route>
+          <Route path="/explore" element={<ExplorePage />}></Route>
+          <Route path="/profile" element={<ProfilePage />}></Route>
           <Route path="*" element={<NotFound />}></Route>
         </Routes>
       </div>
