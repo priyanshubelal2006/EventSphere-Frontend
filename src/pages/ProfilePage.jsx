@@ -1,4 +1,6 @@
 import EventCard from "@/components/events/EventCard";
+import TicketPassCard from "@/components/events/TicketPassCard";
+import EditProfileForm from "@/components/profile/EditProfileForm";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import api from "@/lib/axios";
@@ -8,6 +10,7 @@ import {
   Bookmark,
   Building,
   Calendar,
+  Compass,
   Edit3,
   Mail,
   MapPin,
@@ -70,9 +73,9 @@ export default function ProfilePage() {
 
   if (isLoading || !profileData) {
     return (
-      <div className="max-w-6xl px-4 py-16 mx-auto space-y-8 sm:px-6 lg:px-8 animate-pulse">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-8 animate-pulse">
         <div className="h-64 bg-stone-200/70 rounded-3xl" />
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-4">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
           <div className="h-32 bg-stone-200/70 rounded-2xl" />
           <div className="h-32 bg-stone-200/70 rounded-2xl" />
           <div className="h-32 bg-stone-200/70 rounded-2xl" />
@@ -124,13 +127,13 @@ export default function ProfilePage() {
   ];
 
   return (
-    <div className="px-4 py-10 mx-auto space-y-10 max-w-7xl sm:px-6 lg:px-8 pb-28">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10 pb-28">
       {/* Profile Hero Header Card */}
       <section className="relative bg-white rounded-3xl border border-[#EBE8DF] overflow-hidden shadow-subtle">
         {/* Decorative Editorial Banner */}
         <div className="h-44 sm:h-52 bg-linear-to-r from-stone-900 via-[#262522] to-[#E65100]/90 relative overflow-hidden">
           <div className="absolute inset-0 opacity-15 bg-[radial-gradient(#FAF9F5_1px,transparent_1px)] bg-size-[16px_16px]" />
-          <div className="absolute flex items-center gap-2 top-4 right-4">
+          <div className="absolute top-4 right-4 flex items-center gap-2">
             <span className="px-3 py-1 rounded-full bg-white/10 backdrop-blur-md text-white text-[11px] font-medium border border-white/15 flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5" /> Verified Profile
             </span>
@@ -138,21 +141,21 @@ export default function ProfilePage() {
         </div>
 
         {/* Profile Details Container */}
-        <div className="relative px-6 pt-0 pb-8 sm:px-10">
-          <div className="flex flex-col justify-between gap-6 -mt-16 sm:flex-row sm:items-end sm:-mt-20">
+        <div className="px-6 sm:px-10 pb-8 pt-0 relative">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 -mt-16 sm:-mt-20">
             {/* Avatar & Identifiers */}
-            <div className="flex flex-col items-start gap-5 lg:flex-row lg:items-end">
+            <div className="flex flex-col lg:flex-row items-start lg:items-end gap-5">
               <div className="relative">
                 <img
                   src={avatar}
                   alt={name}
                   className="w-28 h-28 sm:w-36 sm:h-36 rounded-3xl object-cover border-4 border-white shadow-float bg-[#FAF9F5]"
                 />
-                <span className="absolute w-4 h-4 border-2 border-white rounded-full bottom-2 right-2 bg-emerald-500 ring-2 ring-emerald-400/20" />
+                <span className="absolute bottom-2 right-2 w-4 h-4 rounded-full bg-emerald-500 border-2 border-white ring-2 ring-emerald-400/20" />
               </div>
 
               <div className="space-y-1.5 pb-1">
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="flex items-center gap-3 flex-wrap">
                   <h1 className="text-2xl sm:text-3xl font-extrabold text-[#111] tracking-tight">
                     {name}
                   </h1>
@@ -171,8 +174,8 @@ export default function ProfilePage() {
                   </Badge>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-4 text-xs text-stone-500">
-                  <span className="flex items-center gap-1 font-medium text-stone-700">
+                <div className="flex items-center gap-4 text-xs text-stone-500 flex-wrap">
+                  <span className="flex items-center gap-1 text-stone-700 font-medium">
                     <Building className="w-3.5 h-3.5" /> {organization}
                   </span>
                   <span className="flex items-center gap-1">
@@ -198,6 +201,7 @@ export default function ProfilePage() {
 
               <button
                 type="button"
+                onClick={() => setTab("edit")}
                 className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-xs font-medium px-3 py-1.5 bg-[#E65100] text-white hover:bg-[#D84315] shadow-sm"
               >
                 <Edit3 className="w-3.5 h-3.5" />
@@ -208,11 +212,11 @@ export default function ProfilePage() {
 
           {/* Bio Section */}
           <div className="mt-6 pt-6 border-t border-[#F2EFE8] max-w-3xl">
-            <p className="text-sm font-normal leading-relaxed text-stone-700">
+            <p className="text-sm text-stone-700 leading-relaxed font-normal">
               {bio}
             </p>
 
-            <div className="flex flex-wrap items-center gap-6 mt-4 text-xs text-stone-500">
+            <div className="mt-4 flex items-center gap-6 text-xs text-stone-500 flex-wrap">
               <span className="flex items-center gap-1.5">
                 <Mail className="w-3.5 h-3.5" />
                 <span className="font-mono">{email}</span>
@@ -224,7 +228,7 @@ export default function ProfilePage() {
               <Badge size="md" variant={"amber"} className={"flex gap-1.5"}>
                 <Star className="fill-amber-500 text-amber-500 w-3.5 h-3.5" />
                 <span>{organizerRating} Organizer Rating</span>
-                <span className="font-normal text-stone-400">
+                <span className="text-stone-400 font-normal">
                   ({totalOrganizerReviews} reviews)
                 </span>
               </Badge>
@@ -234,7 +238,7 @@ export default function ProfilePage() {
       </section>
 
       {/* Stats Counter Bar */}
-      <section className="grid grid-cols-2 gap-4 md:grid-cols-4 sm:gap-6">
+      <section className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
         <div className="bg-white rounded-2xl border border-[#EBE8DF] p-5 shadow-xs flex items-center gap-4">
           <div className="w-12 h-12 rounded-2xl bg-orange-50 text-[#E65100] flex items-center justify-center shrink-0 border border-orange-100 text-xl">
             <Calendar />
@@ -243,45 +247,45 @@ export default function ProfilePage() {
             <p className="text-2xl font-extrabold text-[#111]">
               {pagination.total}
             </p>
-            <p className="text-xs font-medium text-stone-500">
+            <p className="text-xs text-stone-500 font-medium">
               Gatherings Hosted
             </p>
           </div>
         </div>
 
         <div className="bg-white rounded-2xl border border-[#EBE8DF] p-5 shadow-xs flex items-center gap-4">
-          <div className="flex items-center justify-center w-12 h-12 text-xl border rounded-2xl bg-amber-50 text-amber-700 shrink-0 border-amber-100">
+          <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center shrink-0 border border-amber-100 text-xl">
             <Bookmark />
           </div>
           <div>
             <p className="text-2xl font-extrabold text-[#111]">
               {bookmarks.length}
             </p>
-            <p className="text-xs font-medium text-stone-500">
+            <p className="text-xs text-stone-500 font-medium">
               Saved Bookmarks
             </p>
           </div>
         </div>
 
         <div className="bg-white rounded-2xl border border-[#EBE8DF] p-5 shadow-xs flex items-center gap-4">
-          <div className="flex items-center justify-center w-12 h-12 text-xl border rounded-2xl bg-emerald-50 text-emerald-700 shrink-0 border-emerald-100">
+          <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 border border-emerald-100 text-xl">
             <Ticket />
           </div>
           <div>
             <p className="text-2xl font-extrabold text-[#111]">
               {registrations.length}
             </p>
-            <p className="text-xs font-medium text-stone-500">Digital Passes</p>
+            <p className="text-xs text-stone-500 font-medium">Digital Passes</p>
           </div>
         </div>
 
         <div className="bg-white rounded-2xl border border-[#EBE8DF] p-5 shadow-xs flex items-center gap-4">
-          <div className="flex items-center justify-center w-12 h-12 text-xl border rounded-2xl bg-sky-50 text-sky-700 shrink-0 border-sky-100">
+          <div className="w-12 h-12 rounded-2xl bg-sky-50 text-sky-700 flex items-center justify-center shrink-0 border border-sky-100 text-xl">
             <ShieldCheck />
           </div>
           <div>
             <p className="text-2xl font-extrabold text-[#111]">100%</p>
-            <p className="text-xs font-medium text-stone-500">
+            <p className="text-xs text-stone-500 font-medium">
               Verified Profile
             </p>
           </div>
@@ -339,18 +343,18 @@ export default function ProfilePage() {
             </div>
 
             {events.length > 0 ? (
-              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                 {events.map((e) => (
                   <EventCard key={e.id || e._id} event={e} />
                 ))}
               </div>
             ) : (
               <div className="bg-white rounded-3xl border border-[#EBE8DF] p-12 text-center max-w-lg mx-auto space-y-4 shadow-subtle">
-                <div className="flex items-center justify-center mx-auto w-14 h-14 bg-stone-100 text-stone-500 rounded-2xl">
+                <div className="w-14 h-14 bg-stone-100 text-stone-500 rounded-2xl flex items-center justify-center mx-auto">
                   <Calendar className="w-7 h-7" />
                 </div>
                 <div className="space-y-1">
-                  <h4 className="text-base font-bold text-stone-900">
+                  <h4 className="font-bold text-base text-stone-900">
                     No hosted gatherings yet
                   </h4>
                   <p className="text-xs text-stone-500">
@@ -383,7 +387,7 @@ export default function ProfilePage() {
             </div>
 
             {bookmarks.length > 0 ? (
-              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                 {bookmarks.map((e) => (
                   <EventCard key={e.id || e._id} event={e} />
                 ))}
@@ -394,7 +398,7 @@ export default function ProfilePage() {
                   <Bookmark className="w-7 h-7" />
                 </div>
                 <div className="space-y-1">
-                  <h4 className="text-base font-bold text-stone-900">
+                  <h4 className="font-bold text-base text-stone-900">
                     No saved gatherings
                   </h4>
                   <p className="text-xs text-stone-500">
@@ -412,9 +416,52 @@ export default function ProfilePage() {
           </div>
         )}
 
-        {tab === "ticket" && <QRCode size={70} value="" viewBox={`0 0 256 256`}/>}
+        {tab === "ticket" && (
+          <div className="space-y-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-lg font-bold text-stone-900">
+                  Active Passes & Reservations
+                </h3>
+                <p className="text-xs text-stone-500">
+                  Verified digital check-in passes for upcoming gatherings.
+                </p>
+              </div>
+              <Link to="/explore">
+                <Button variant="outline" size="sm" className="gap-2">
+                  <Compass className="w-4 h-4" />
+                  <span>Browse More Events</span>
+                </Button>
+              </Link>
+            </div>
 
-        {tab === "edit" && <h1>Edit</h1>}
+            {registrations.length > 0 ? (
+              registrations.map((ticket) => <TicketPassCard key={ticket._id || ticket.id} ticket={ticket}/>)
+            ) : (
+              <div className="bg-white rounded-3xl border border-[#EBE8DF] p-12 text-center max-w-lg mx-auto space-y-4 shadow-subtle">
+                <div className="w-14 h-14 bg-orange-50 text-[#E65100] rounded-2xl flex items-center justify-center mx-auto border border-orange-100">
+                  <Ticket className="w-7 h-7" />
+                </div>
+                <div className="space-y-1">
+                  <h4 className="font-bold text-base text-stone-900">
+                    No active event passes
+                  </h4>
+                  <p className="text-xs text-stone-500">
+                    You haven't registered for any upcoming conclaves yet.
+                    Explore our curated calendar!
+                  </p>
+                </div>
+                <Link to="/explore">
+                  <Button variant="primary" size="sm">
+                    Explore Gatherings
+                  </Button>
+                </Link>
+              </div>
+            )}
+          </div>
+        )}
+
+        {tab === "edit" && <EditProfileForm/>}
       </section>
     </div>
   );
